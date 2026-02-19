@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Syntax and Grammar Assessment</title>
+<style>
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: #f4f7f6;
+        color: #333;
+        line-height: 1.6;
+        padding: 20px;
+    }
+    #quiz-container {
+        max-width: 800px;
+        margin: 0 auto;
+        background: #fff;
+        padding: 30px;
+        border-radius: 8px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+    h1 { text-align: center; color: #2c3e50; }
+    .student-info { margin-bottom: 30px; }
+    .student-info input {
+        width: 100%;
+        padding: 10px;
+        font-size: 1em;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        box-sizing: border-box;
+    }
+    .question { margin-bottom: 25px; }
+    .question h3 { font-size: 1.1em; color: #34495e; }
+    .options { list-style-type: none; padding: 0; }
+    .options li { margin-bottom: 10px; }
+    label.option-label {
+        display: block;
+        background: #ecf0f1;
+        padding: 10px 15px;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+    label.option-label:hover { background: #dcdde1; }
+    button[type="submit"] {
+        display: block;
+        width: 100%;
+        padding: 15px;
+        background: #2980b9;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        font-size: 1.1em;
+        cursor: pointer;
+        margin-top: 20px;
+    }
+    button[type="submit"]:hover { background: #3498db; }
+    
+    /* Result Display Styling */
+    #result-display {
+        display: none;
+        text-align: center;
+        background: #e8f8f5;
+        border: 2px solid #1abc9c;
+        padding: 20px;
+        border-radius: 8px;
+        margin-top: 25px;
+        font-size: 1.2em;
+    }
+    #result-display h3 { margin-top: 0; color: #16a085; }
+
+    /* Anti-cheat warning screen */
+    #cheat-warning {
+        display: none;
+        text-align: center;
+        margin-top: 100px;
+        color: #c0392b;
+    }
+    #cheat-warning h2 { font-size: 2.5em; }
+</style>
+</head>
+<body>
+
+<div id="cheat-warning">
+    <h2>⚠️ Quiz Locked</h2>
+    <p>You navigated away from the quiz tab. Your assessment has been invalidated.</p>
+</div>
+
+<div id="quiz-container">
+    <h1>Syntax & Sentence Structure Quiz</h1>
+    
+    <form action="https://formspree.io/f/mpqjjwak" method="POST" id="quiz-form">
+        
+        <div class="student-info">
+            <label for="student_name"><strong>Student Name:</strong></label>
+            <input type="text" id="student_name" name="Student_Name" required placeholder="Enter your full name">
+        </div>
+
+        <input type="hidden" name="Total_Score" id="total_score_input">
+
+        <div id="questions-wrapper"></div>
+        
+        <button type="submit" id="submit-btn">Submit Assessment</button>
+
+        <div id="result-display"></div>
+    </form>
+</div>
+
+<script>
+    // --- ANTI-CHEAT MECHANISM ---
+    document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+            document.getElementById("quiz-container").style.display = "none";
+            document.getElementById("cheat-warning").style.display = "block";
+            document.getElementById("quiz-form").reset();
+        }
+    });
+
+    // --- QUIZ DATA (With Answer Keys Added Back) ---
+    const quizData = [
+        {
+            q: "1. What is the primary difference between phrase structure and sentence structure?",
+            options: [
+                "Phrase structure deals with constituents within phrases, while sentence structure deals with constituents within sentences.",
+                "Phrase structure focuses on verbs, while sentence structure focuses on nouns.",
+                "Phrase structure is optional, while sentence structure is obligatory.",
+                "There is no difference; they are interchangeable terms."
+            ],
+            answer: 0
+        },
+        {
+            q: "2. What two characteristics help us distinguish a spoken or written statement from a question?",
+            options: ["Length and vocabulary", "Intonation and word order", "Use of adjuncts and subjects", "Verb tense and noun class"],
+            answer: 1
+        },
+        {
+            q: "3. Linguistic function is determined primarily by:",
+            options: ["The physical form of a word.", "The number of syllables in a word.", "Its distribution and relationship to other constituents.", "The intonation used by the speaker."],
+            answer: 2
+        },
+        {
+            q: "4. In free-word-order languages like Latin, what provides the primary clues to a word's syntactic function?",
+            options: ["Word order", "Adjuncts", "Inflection", "Intonation"],
+            answer: 2
+        },
+        {
+            q: "5. What is considered the pivotal, obligatory element of a sentence in syntactic analysis?",
+            options: ["The subject", "The adjunct", "The main verb", "The direct object"],
+            answer: 2
+        },
+        {
+            q: "6. What do we call optional constituents that usually convey meanings associated with the manner, place, and time of events?",
+            options: ["Complements", "Objects", "Subjects", "Adjuncts"],
+            answer: 3
+        },
+        {
+            q: "7. In English, what syntactic rule explains why a sentence like 'The boys chases the cat' is ungrammatical?",
+            options: ["Subject-verb agreement (concord)", "Improper use of an adjunct", "Missing direct object", "Incorrect passivization"],
+            answer: 0
+        },
+        {
+            q: "8. When converting an active sentence to a passive one, what happens to the object of the active sentence?",
+            options: ["It becomes an adjunct.", "It maps onto the subject in the corresponding passive sentence.", "It is incorporated into a prepositional phrase.", "It is deleted completely."],
+            answer: 1
+        },
+        {
+            q: "9. Unlike objects, what is a key restriction on complements when altering a sentence's structure?",
+            options: ["They must always come first.", "They cannot be pluralized.", "They cannot be passivised.", "They must always be verbs."],
+            answer: 2
+        },
+        {
+            q: "10. If a sentence has both an indirect object noun phrase (NP) and a direct object noun phrase (NP), which one must come first?",
+            options: ["The direct object NP", "The indirect object NP", "It does not matter", "They must be separated by a verb"],
+            answer: 1
+        },
+        {
+            q: "11. Which type of object can be seamlessly replaced by a prepositional phrase (PP)?",
+            options: ["A direct object", "An indirect object", "A subject complement", "An adjunct"],
+            answer: 1
+        },
+        {
+            q: "12. How does a subject complement differ from an object complement in terms of meaning?",
+            options: ["A subject complement attributes a quality to the subject; an object complement attributes a quality to the object.", "A subject complement is optional; an object complement is obligatory.", "A subject complement is always a verb; an object complement is always a noun.", "There is no difference in meaning."],
+            answer: 0
+        },
+        {
+            q: "13. Which subcategory of verb can form a verb phrase (VP) completely on its own without objects or complements?",
+            options: ["Transitive verbs", "Ditransitive verbs", "Intransitive verbs", "Complex transitive verbs"],
+            answer: 2
+        },
+        {
+            q: "14. What type of constituent typically follows a 'link' (or copular) verb?",
+            options: ["A direct object", "An indirect object", "An adjunct", "A subject complement (often an AdjP or NP)"],
+            answer: 3
+        },
+        {
+            q: "15. If a verb must be followed by both a direct object and an object complement, how is that verb subcategorized?",
+            options: ["Intransitive", "Complex transitive", "Ditransitive", "Link/copular"],
+            answer: 1
+        }
+    ];
+
+    const wrapper = document.getElementById('questions-wrapper');
+
+    // Render questions dynamically
+    quizData.forEach((item, index) => {
+        const qDiv = document.createElement('div');
+        qDiv.className = 'question';
+        let optionsHTML = '';
+        
+        const inputName = `Question_${index + 1}`; 
+
+        item.options.forEach((opt, optIndex) => {
+            optionsHTML += `
+                <li>
+                    <label class="option-label">
+                        <input type="radio" name="${inputName}" value="${opt}" required>
+                        ${opt}
+                    </label>
+                </li>
+            `;
+        });
+        qDiv.innerHTML = `
+            <h3>${item.q}</h3>
+            <ul class="options">${optionsHTML}</ul>
+        `;
+        wrapper.appendChild(qDiv);
+    });
+
+    // --- FORM SUBMISSION & SCORING LOGIC ---
+    const form = document.getElementById('quiz-form');
+    
+    form.addEventListener('submit', function(e) {
+        e.preventDefault(); // Stop default Formspree redirect
+        
+        // 1. Calculate the score
+        let score = 0;
+        quizData.forEach((item, index) => {
+            const inputName = `Question_${index + 1}`;
+            const selectedInput = document.querySelector(`input[name="${inputName}"]:checked`);
+            
+            // Check if selected value matches the correct option text
+            if (selectedInput && selectedInput.value === item.options[item.answer]) {
+                score++;
+            }
+        });
+
+        // 2. Set the hidden input so Formspree emails you the score
+        const totalScoreString = `${score} out of ${quizData.length}`;
+        document.getElementById('total_score_input').value = totalScoreString;
+
+        // 3. Display the score to the student
+        const resultDisplay = document.getElementById('result-display');
+        document.getElementById('submit-btn').style.display = 'none'; // Hide submit button
+        resultDisplay.style.display = 'block';
+        resultDisplay.innerHTML = `<h3>Your Score: ${totalScoreString}</h3><p><em>Submitting your answers to the instructor...</em></p>`;
+
+        // 4. Send the data to Formspree silently in the background
+        const formData = new FormData(form);
+        fetch(form.action, {
+            method: form.method,
+            body: formData,
+            headers: { 'Accept': 'application/json' }
+        }).then(response => {
+            if (response.ok) {
+                resultDisplay.innerHTML += "<p><strong>✅ Success! Your results have been submitted.</strong></p>";
+            } else {
+                resultDisplay.innerHTML += "<p style='color:red;'><strong>❌ Error: Could not submit results. Please notify your instructor.</strong></p>";
+            }
+        }).catch(error => {
+            resultDisplay.innerHTML += "<p style='color:red;'><strong>❌ Error: Could not submit results. Please notify your instructor.</strong></p>";
+        });
+    });
+</script>
+</body>
+</html>
